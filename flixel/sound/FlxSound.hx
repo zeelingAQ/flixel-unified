@@ -186,8 +186,7 @@ class FlxSound extends FlxBasic
 		for (s in sounds) if (s != null) s.play();
 	}
 
-	public function playSounds():FlxSound
-		return play();
+	// [兼容层] 实例版 playSounds 已删除：与静态 playSounds 同名，haxe 不允许 static/instance 同名
 
 	public function destroySound():Void
 		destroy();

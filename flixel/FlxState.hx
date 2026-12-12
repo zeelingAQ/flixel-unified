@@ -125,6 +125,16 @@ class FlxState extends FlxContainer
 	{
 		_requestSubStateReset = true;
 	}
+	/**
+	 * [CNE 兼容] CNE 的 MusicBeatState/MusicBeatSubstate 用 switchTo 做状态切换（可被事件取消）。
+	 * 官方 flixel 只有 FlxG.switchState，这里补一个可 override 的入口。
+	**/
+	public function switchTo(nextState:FlxState):Bool
+	{
+		FlxG.switchState(nextState);
+		return true;
+	}
+
 
 	/**
 	 * Load substate for this state
