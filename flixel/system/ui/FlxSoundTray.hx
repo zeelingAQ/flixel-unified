@@ -61,6 +61,62 @@ class FlxSoundTray extends Sprite
 	/**Whether or not changing the volume should make noise.**/
 	public var silent:Bool = false;
 
+	// ───────────────────────── [CNE 兼容层] ─────────────────────────
+	// CNE 的 FunkinSoundTray 继承本类并 override 了这几个成员，另外会整体替换音量音效。
+	// 统一库没有它们，这里补成默认实现/静态字段，让 override 合法、行为等价。
+	public static var volumeChangeSFX:FlxSoundAsset = null;
+	public static var volumeUpChangeSFX:FlxSoundAsset = null;
+	public static var volumeDownChangeSFX:FlxSoundAsset = null;
+	public static var volumeMaxChangeSFX:FlxSoundAsset = null;
+
+	/** 音量文字标签（CNE 通过 `text.setTextFormat()` 改字体）**/
+	public var text(get, never):TextField;
+	inline function get_text():TextField
+		return _label;
+
+	public function reloadText(checkIfNull:Bool = true, reloadDefaultTextFormat:Bool = true, displayTxt:String = "VOLUME", y:Float = 16):Void
+	{
+		if (checkIfNull && _label == null) return;
+		_label.text = displayTxt;
+		if (reloadDefaultTextFormat)
+		{
+			var dtf:TextFormat = new TextFormat(FlxAssets.FONT_DEFAULT, 10, 0xffffff);
+			dtf.align = TextFormatAlign.CENTER;
+			_label.defaultTextFormat = dtf;
+			_label.setTextFormat(dtf);
+		}
+		_label.y = y;
+		updateSize();
+	}
+
+	public function reloadDtf():Void
+		reloadText(false, true);
+
+	public function regenerateBarsArray():Void
+	{
+		if (_bars == null) return;
+		for (i in 0..._bars.length) _bars[i].alpha = 1;
+	}
+
+	public function regenerateBars():Void
+		regenerateBarsArray();
+
+	public function saveSoundPreferences():Void
+	{
+		#if FLX_SAVE
+		if (FlxG.save.isBound)
+		{
+			FlxG.save.data.mute = FlxG.sound.muted;
+			FlxG.save.data.volume = FlxG.sound.volume;
+			FlxG.save.flush();
+		}
+		#end
+	}
+
+	/** CNE 的 FunkinSoundTray 会 override 这个做清理钩子 **/
+	public function __cleanup():Void {}
+
+
 	/**
 	 * Sets up the "sound tray", the little volume meter that pops down sometimes.
 	 */
