@@ -153,7 +153,6 @@ class FlxSound extends FlxBasic
 	public var isStreamable:Bool = false;
 	public var allowStreaming:Bool = true;
 	public var defaultTimeScaledPitch:Bool = false;
-	public var muted:Bool = false;
 
 	public var loaded(get, never):Bool;
 	inline function get_loaded():Bool
@@ -172,6 +171,7 @@ class FlxSound extends FlxBasic
 	public function getActualTime():Float
 		return time;
 
+	@:allow(flixel.system.frontEnds.SoundFrontEnd.load)
 	var _sound:Sound;
 	
 	/**
