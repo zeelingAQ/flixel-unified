@@ -6,6 +6,7 @@ import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxFrame;
 import flixel.graphics.tile.FlxDrawBaseItem;
 import flixel.graphics.tile.FlxDrawTrianglesItem;
+import flixel.graphics.tile.FlxDrawQuadsItem;
 import flixel.math.FlxMatrix;
 import flixel.system.FlxAssets.FlxShader;
 import openfl.display.BlendMode;
