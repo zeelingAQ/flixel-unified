@@ -180,6 +180,13 @@ class FlxSound extends FlxBasic
 	}
 
 	/** [CNE 兼容] 静态批量播放（CNE 用来让 inst/vocals 同时起）**/
+	/** [CNE 兼容] 批量暂停 **/
+	public static function pauseSounds(?sounds:Array<FlxSound>):Void
+	{
+		if (sounds == null) return;
+		for (s in sounds) if (s != null) s.pause();
+	}
+
 	public static function playSounds(?sounds:Array<FlxSound>):Void
 	{
 		if (sounds == null) return;

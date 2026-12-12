@@ -244,6 +244,18 @@ class FlxSprite extends FlxObject
 	 * show the graphic 10 pixels left of the hitbox. Likely needs to be adjusted after changing a sprite's
 	 * `width`, `height` or `scale`.
 	 */
+	/**
+	 * [CNE 兼容] CNE 的自定义绘制层（IMGUI 层）。官方 FlxSprite 没有，
+	 * 这里只留字段（默认 null），CNE 里 `if (layer != null)` 会自然走官方路径。
+	**/
+	public var layer:Dynamic = null;
+
+	/** [CNE 兼容] 帧偏移对应的旋转角（官方 FlxSprite 无；FunkTrail 也没占这个名字）**/
+	public var frameOffsetAngle:Float = 0;
+
+	/** [CNE 兼容] 自定义矩阵钩子（CNE 的舞台矩阵/翻转用），空实现 **/
+	public function doAdditionalMatrixStuff(matrix:FlxMatrix, camera:FlxCamera):Void {}
+
 	/** [CNE 兼容] 强制纳入绘制（跳过着色器/裁剪的判断，CNE 编辑器用）**/
 	public var forceIsOnScreen:Bool = false;
 
