@@ -113,9 +113,6 @@ class FlxSoundTray extends Sprite
 		#end
 	}
 
-	/** CNE 的 FunkinSoundTray 会 override 这个做清理钩子 **/
-	public function __cleanup():Void {}
-
 
 	/**
 	 * Sets up the "sound tray", the little volume meter that pops down sometimes.
