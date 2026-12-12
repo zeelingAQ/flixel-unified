@@ -244,6 +244,9 @@ class FlxSprite extends FlxObject
 	 * show the graphic 10 pixels left of the hitbox. Likely needs to be adjusted after changing a sprite's
 	 * `width`, `height` or `scale`.
 	 */
+	/** [CNE 兼容] 强制纳入绘制（跳过着色器/裁剪的判断，CNE 编辑器用）**/
+	public var forceIsOnScreen:Bool = false;
+
 	public var offset(default, null):FlxPoint;
 	/** CNE 兼容：未裁剪的原始矩形。 */
 	public var rawClipRect(default, null):FlxRect = FlxRect.get();

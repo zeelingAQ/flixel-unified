@@ -155,6 +155,12 @@ class FlxG
 	@:allow(flixel.FlxGame.updateElapsed)
 	public static var elapsed(default, null):Float = 0;
 
+	/** [CNE 兼容] 上一帧真实耗时（官方 FlxG 只有 elapsed/maxElapsed）**/
+	public static var rawElapsed:Float = 0.016;
+
+	/** [CNE 兼容] 全局抗锯齿开关 **/
+	public static var enableAntialiasing:Bool = true;
+
 	/**
 	 * Useful when the timestep is NOT fixed (i.e. variable),
 	 * to prevent jerky movement or erratic behavior at very low fps.

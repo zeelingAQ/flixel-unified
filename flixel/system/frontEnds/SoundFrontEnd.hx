@@ -284,6 +284,14 @@ class SoundFrontEnd
 	/**
 	 * Pause all sounds currently playing.
 	 */
+	/** [CNE 兼容] 立即销毁指定音效并从列表移除 **/
+	public function destroySound(?sound:FlxSound):Void
+	{
+		if (sound == null) return;
+		list.remove(sound);
+		sound.destroy();
+	}
+
 	public function pause():Void
 	{
 		if (music != null && music.exists && music.active)

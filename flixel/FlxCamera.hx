@@ -25,6 +25,7 @@ import flixel.util.FlxSpriteUtil;
 import openfl.Vector;
 import openfl.display.BlendMode;
 import openfl.filters.BitmapFilter;
+import openfl.filters.ShaderFilter;
 
 using flixel.util.FlxColorTransformUtil;
 
@@ -500,6 +501,28 @@ class FlxCamera extends FlxBasic
 	 * The filters array to be applied to the camera.
 	 */
 	public var filters:Null<Array<BitmapFilter>> = null;
+
+	/**
+	 * [CNE 兼容] 以 shader 形式添加/移除画面滤镜（CNE 的相机特效走这套）。
+	**/
+	public function addShader(shader:Dynamic):Void
+	{
+		if (shader == null) return;
+		var arr:Array<BitmapFilter> = filters == null ? [] : filters;
+		arr.push(new ShaderFilter(cast shader));
+		filters = arr;
+	}
+
+	public function removeShader(shader:Dynamic):Void
+	{
+		if (shader == null || filters == null) return;
+		var arr:Array<BitmapFilter> = [];
+		for (f in filters) {
+			if ((f is ShaderFilter) && (cast f : ShaderFilter).shader == cast shader) continue;
+			arr.push(f);
+		}
+		filters = arr;
+	}
 
 	/**
 	 * Camera's initial zoom value. Used for camera's scale handling.

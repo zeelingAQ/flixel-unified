@@ -12,6 +12,9 @@ class FlxAnimation extends FlxBaseAnimation
 	 */
 	public var frameRate(default, set):Float;
 
+	/** [CNE 兼容] 动画名前缀（CNE 的动画增删用）**/
+	public var prefix:String = "";
+
 	/**
 	 * Keeps track of the current frame of animation.
 	 * This is NOT an index into the tile sheet, but the frame number in the animation object.
