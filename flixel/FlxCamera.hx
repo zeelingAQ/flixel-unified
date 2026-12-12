@@ -254,6 +254,13 @@ class FlxCamera extends FlxBasic
 	 * their center, meaning as you zoom in, the view is cut off on all sides.
 	 */
 	public var zoom(default, set):Float;
+	/** CNE 兼容：水平/垂直翻转（CNE 用它做镜像舞台）。 */
+	public var flipX:Bool = false;
+	public var flipY:Bool = false;
+	/** CNE 兼容：跟随开关与暂停标记。 */
+	public var followEnabled:Bool = true;
+	public var paused:Bool = false;
+
 
 	/**
 	 * The margin cut off on the left and right by the camera zooming in (or out), in world space.

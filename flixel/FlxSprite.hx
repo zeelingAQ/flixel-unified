@@ -245,6 +245,11 @@ class FlxSprite extends FlxObject
 	 * `width`, `height` or `scale`.
 	 */
 	public var offset(default, null):FlxPoint;
+	/** CNE 兼容：帧内偏移（叠加在 offset 之上，不改变 hitbox）。 */
+	public var frameOffset(default, null):FlxPoint = FlxPoint.get();
+	/** CNE 兼容：未裁剪的原始矩形。 */
+	public var rawClipRect(default, null):FlxRect = FlxRect.get();
+
 
 	/**
 	 * Change the size of your sprite's graphic.
@@ -648,6 +653,13 @@ class FlxSprite extends FlxObject
 	 *                   it is used as a prefix to find a new unique name like `"Key3"`.
 	 * @return  This `FlxSprite` instance (nice for chaining stuff together, if you're into that).
 	 */
+	/** CNE 兼容：直接把精灵变成一块纯色矩形（等同 makeGraphic 并返回自身）。 */
+	public function makeSolid(width:Float, height:Float, color:Int = 0xFF000000):FlxSprite
+	{
+		makeGraphic(Std.int(Math.abs(width)), Std.int(Math.abs(height)), color, true);
+		return this;
+	}
+
 	public function makeGraphic(width:Int, height:Int, color = FlxColor.WHITE, unique = false, ?key:String):FlxSprite
 	{
 		var graph:FlxGraphic = FlxG.bitmap.create(width, height, color, unique, key);
