@@ -1,34 +1,56 @@
 package flixel.sound;
 
+import lime.media.AudioBuffer;
+import lime.utils.UInt8Array;
+
 /**
- * [CNE 兼容层] CNE（Codename Engine）用 `FlxSoundData.fromAssetKey(path)` 预先拿到「声音数据」
- * 再交给 `FlxG.sound.load()`。CNE 自家 fork 的 lime 里这个东西是解码后的 PCM 缓冲
- * （`data.buffer.data.buffer` / `channels` / `sampleRate` / `bitsPerSample`），
- * FunkinCrew 的 flixel/lime 没有这一层。
+ * [CNE 兼容层] CNE 的 `FlxSoundData` 是「解码后的 PCM + 声道/采样率」这层壳，包着 CNE fork 的
+ * lime `AudioBuffer`。FunkinCrew 的 flixel 没有这个类，但它的 lime **有** `AudioBuffer`
+ * （`channels` / `sampleRate` / `bitsPerSample` / `data:UInt8Array`），
+ * 而且 openfl 的 `Sound` 内部就持有一份（`Sound.__buffer`）。
  *
- * 这里保留同一个类名与实例字段，让 CNE 侧的 `AudioAnalyzer` 等代码能通过类型检查：
- * - `fromAssetKey()` 仍然返回资源 key（String），交给 `FlxG.sound.load()` 走常规加载，能出声；
- * - 实例字段只作为类型占位，运行期不会真的被创建（`FlxSound.data` 恒为 null），
- *   CNE 侧读取这些字段的入口（`AudioAnalyzer`）已全部做了判空降级。
- * 代价：失去 CNE 的预解码与真实频谱，波形/频谱可视化退化为合成值。
+ * 所以这里把 `FlxSoundData` 做成 `AudioBuffer` 的薄包装：`FlxSound.data` 直接从
+ * `_sound.__buffer` 取，`AudioAnalyzer` 就能像 CNE 原版那样读真实 PCM 做频谱/波形。
  */
 class FlxSoundData
 {
+	/** 底层 lime 音频缓冲（可能为 null：流式且尚未解码完时）**/
+	public var buffer(default, null):AudioBuffer;
+
 	public var channels(default, null):Int = 2;
 	public var sampleRate(default, null):Int = 44100;
 	public var bitsPerSample(default, null):Int = 16;
-	public var buffer(default, null):Dynamic = null;
-	public var isDestroyed(default, null):Bool = true;
+
+	public var isDestroyed(default, null):Bool = false;
+
 	public var byteRate(get, never):Int;
 
 	inline function get_byteRate():Int
 		return (bitsPerSample >> 3) * channels;
 
-	public function new() {}
+	/** 兼容 CNE 代码里的 `data.buffer.data.buffer` 写法（UInt8Array -> ArrayBuffer）**/
+	public var data(get, never):UInt8Array;
+
+	inline function get_data():UInt8Array
+		return (buffer == null) ? null : buffer.data;
+
+	public function new(?buffer:AudioBuffer)
+	{
+		this.buffer = buffer;
+		if (buffer != null)
+		{
+			if (buffer.channels > 0) channels = buffer.channels;
+			if (buffer.sampleRate > 0) sampleRate = buffer.sampleRate;
+			if (buffer.bitsPerSample > 0) bitsPerSample = buffer.bitsPerSample;
+		}
+	}
+
+	public static inline function fromBuffer(buffer:AudioBuffer):FlxSoundData
+		return new FlxSoundData(buffer);
 
 	/**
-	 * 兼容 CNE：把资源 key 原样返回（调用方随后会交给 `FlxG.sound.load()`）。
-	 * `streamed` 被忽略 —— 统一库不支持 CNE 那种"预解码但按流式播放"的混合模式。
+	 * 兼容 CNE：把资源 key 原样返回（CNE 会把它交给 `FlxG.sound.load()`）。
+	 * `streamed` 被忽略 —— 统一库走标准加载路径，解码由 lime/openfl 负责。
 	 */
 	public static function fromAssetKey(key:String, ?streamed:Bool = true):String
 		return key;

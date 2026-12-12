@@ -148,7 +148,16 @@ class FlxSound extends FlxBasic
 	// CNE 的 FlxSound 依赖它自家 lime 的 PCM 缓冲与流式接口，统一库没有这些。
 	// 这里补齐字段/方法让 CNE 侧代码通过类型检查；`data` 恒为 null，
 	// 所有读取 `data.*` 的 CNE 入口（AudioAnalyzer 等）都做了判空降级。
-	public var data:FlxSoundData = null;
+	public var data(get, never):FlxSoundData;
+	var _dataCache:FlxSoundData;
+	function get_data():FlxSoundData
+	{
+		final buf = (_sound == null) ? null : @:privateAccess _sound.__buffer;
+		if (buf == null) return null;
+		if (_dataCache == null || _dataCache.buffer != buf) _dataCache = new FlxSoundData(buf);
+		return _dataCache;
+	}
+
 	public var source(default, null):Dynamic = null;
 	public var isStreamable:Bool = false;
 	public var allowStreaming:Bool = true;
@@ -156,7 +165,7 @@ class FlxSound extends FlxBasic
 
 	public var loaded(get, never):Bool;
 	inline function get_loaded():Bool
-		return _sound != null;
+		return _sound != null && @:privateAccess _sound.__buffer != null;
 
 	public function prepare(?data:FlxSoundData, ?streamed:Bool = false):Void {}
 
