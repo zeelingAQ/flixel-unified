@@ -398,7 +398,10 @@ class FlxCamera extends FlxBasic
 	}
 
 	/** [CNE 兼容] HudCamera 覆写的空钩子（官方无此方法）**/
-	public function alterScreenPosition(spr:FlxObject, pos:FlxPoint):Void {}
+	public function alterScreenPosition(spr:FlxObject, pos:FlxPoint):FlxPoint
+	{
+		return pos;
+	}
 
 	/**
 	 * Enables or disables the filters set via the `filters` array.

@@ -195,10 +195,10 @@ class FlxTween implements IFlxDestroyable
 	 * @return	The added VarTween object.
 	 */
 	/** [CNE 兼容] 把 "a.b.0.c" 拆成路径段（CNE 的 CoolUtil.parsePropertyString 用）**/
-	public static function parseFieldString(fieldPath:String):Array<Dynamic>
+	public static function parseFieldString(fieldPath:String):Array<flixel.util.typeLimit.OneOfTwo<String, Int>>
 	{
-		if (fieldPath == null) return [];
-		var out:Array<Dynamic> = [];
+		var out:Array<flixel.util.typeLimit.OneOfTwo<String, Int>> = [];
+		if (fieldPath == null) return out;
 		for (seg in fieldPath.split('.'))
 			out.push(~/^\d+$/.match(seg) ? Std.parseInt(seg) : seg);
 		return out;
