@@ -1,0 +1,14 @@
+{
+	"name": "flixel",
+	"url" : "https://github.com/zeelingAQ/flixel-unified",
+	"license": "MIT",
+	"tags": ["game", "openfl", "flash", "html5", "neko", "cpp", "android", "ios", "cross"],
+	"description": "HaxeFlixel fork used by the V-Slice / Codename dual-system build. Base is FunkinCrew/flixel; adds the cne-flixel only classes and animation signals so both game layers compile against ONE flixel.",
+	"version": "6.1.3",
+	"releasenote": "Add cne-flixel compat: FlxSoundData/FlxLayer/FlxTypes/FlxGraphicsShader, FlxAnimationController.onPlay/onFinishEnd",
+	"contributors": ["haxeflixel", "Gama11", "GeoKureli", "zeelingAQ"],
+	"dependencies": {
+		"lime": "",
+		"openfl": ""
+	}
+}
