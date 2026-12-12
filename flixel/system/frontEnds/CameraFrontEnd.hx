@@ -22,36 +22,36 @@ class CameraFrontEnd
 	public var list(default, null):Array<FlxCamera> = [];
 	
 	/**
-		* Array listing all cameras marked as default draw targets, `FlxBasics` with no
-		*`cameras` set will render to them.
+	 * Array listing all cameras marked as default draw targets, `FlxBasics` with no
+	 *`cameras` set will render to them.
 	 */
 	var defaults:Array<FlxCamera> = [];
-	
+
 	/**
 	 * The current (global, applies to all cameras) bgColor.
 	 */
 	public var bgColor(get, set):FlxColor;
-	
+
 	/** @since 4.2.0 */
 	public var cameraAdded(default, null):FlxTypedSignal<FlxCamera->Void> = new FlxTypedSignal<FlxCamera->Void>();
-	
+
 	/** @since 4.2.0 */
 	public var cameraRemoved(default, null):FlxTypedSignal<FlxCamera->Void> = new FlxTypedSignal<FlxCamera->Void>();
-	
+
 	/** @since 4.2.0 */
 	public var cameraResized(default, null):FlxTypedSignal<FlxCamera->Void> = new FlxTypedSignal<FlxCamera->Void>();
-	
+
 	/**
 	 * Allows you to possibly slightly optimize the rendering process IF
 	 * you are not doing any pre-processing in your game state's draw() call.
 	 */
 	public var useBufferLocking:Bool = false;
-	
+
 	/**
 	 * Internal helper variable for clearing the cameras each frame.
 	 */
 	var _cameraRect:Rectangle = new Rectangle();
-	
+
 	/**
 	 * Add a new camera object to the game.
 	 * Handy for PiP, split-screen, etc.
@@ -69,9 +69,8 @@ class CameraFrontEnd
 		list.push(NewCamera);
 		if (DefaultDrawTarget)
 			defaults.push(NewCamera);
-			
-		sortCameras();
 		
+		NewCamera.ID = list.length - 1;
 		cameraAdded.dispatch(NewCamera);
 		return NewCamera;
 	}
@@ -90,29 +89,28 @@ class CameraFrontEnd
 	 */
 	public function insert<T:FlxCamera>(newCamera:T, position:Int, defaultDrawTarget = true):T
 	{
-		// negative numbers are relative to the length (match Array.insert's behavior)
-		if (position < 0)
-			position += list.length;
-			
-		// invalid ranges are added (match Array.insert's behavior)
-		if (position >= list.length)
-			return add(newCamera);
-			
-		final childIndex = FlxG.game.getChildIndex(list[position].flashSprite);
-		FlxG.game.addChildAt(newCamera.flashSprite, childIndex);
+	    // negative numbers are relative to the length (match Array.insert's behavior)
+	    if (position < 0)
+	        position += list.length;
+	    
+	    // invalid ranges are added (match Array.insert's behavior)
+        if (position >= list.length)
+            return add(newCamera);
+        
+        final childIndex = FlxG.game.getChildIndex(list[position].flashSprite);
+        FlxG.game.addChildAt(newCamera.flashSprite, childIndex);
 		
 		list.insert(position, newCamera);
 		if (defaultDrawTarget)
 			defaults.push(newCamera);
-			
-		sortCameras();
+		
+		for (i in position...list.length)
+			list[i].ID = i;
 		
 		cameraAdded.dispatch(newCamera);
 		return newCamera;
 	}
-	
-	private var _toKillList:Int = 0;
-	
+
 	/**
 	 * Remove a camera from the game.
 	 *
@@ -121,18 +119,8 @@ class CameraFrontEnd
 	 */
 	public function remove(Camera:FlxCamera, Destroy:Bool = true):Void
 	{
-		if (Camera == null)
-			return;
-			
-		if (!Camera.removable)
-		{
-			FlxG.log.warn("FlxG.cameras.remove(): Attempted to remove a non-removable camera.");
-			_toKillList++;
-			return;
-		}
-		
-		var index = list.indexOf(Camera);
-		if (index != -1)
+		var index:Int = list.indexOf(Camera);
+		if (Camera != null && index != -1)
 		{
 			FlxG.game.removeChild(Camera.flashSprite);
 			list.splice(index, 1);
@@ -140,15 +128,21 @@ class CameraFrontEnd
 		}
 		else
 		{
-			FlxG.log.warn("FlxG.cameras.remove(): Camera not found in list.");
+			FlxG.log.warn("FlxG.cameras.remove(): The camera you attempted to remove is not a part of the game.");
 			return;
 		}
-		
-		sortCameras();
-		
+
+		if (FlxG.renderTile)
+		{
+			for (i in 0...list.length)
+			{
+				list[i].ID = i;
+			}
+		}
+
 		if (Destroy)
 			Camera.destroy();
-			
+
 		cameraRemoved.dispatch(Camera);
 	}
 	
@@ -176,7 +170,7 @@ class CameraFrontEnd
 		else if (!value)
 			defaults.splice(index, 1);
 	}
-	
+
 	/**
 	 * Dumps all the current cameras and resets to just one camera.
 	 * Handy for doing split-screen especially.
@@ -186,20 +180,19 @@ class CameraFrontEnd
 	public function reset(?NewCamera:FlxCamera):Void
 	{
 		FlxG.camera = null;
-		_toKillList = 0;
 		
-		while (list.length - _toKillList > 0)
-			remove(list[_toKillList]);
-			
+		while (list.length > 0)
+			remove(list[0]);
+
 		if (NewCamera == null)
 			NewCamera = new FlxCamera();
-			
+
 		FlxG.camera = add(NewCamera);
 		NewCamera.ID = 0;
-		
+
 		FlxCamera._defaultCameras = defaults;
 	}
-	
+
 	/**
 	 * All screens are filled with this color and gradually return to normal.
 	 *
@@ -215,7 +208,7 @@ class CameraFrontEnd
 			camera.flash(Color, Duration, OnComplete, Force);
 		}
 	}
-	
+
 	/**
 	 * The screen is gradually filled with this color.
 	 *
@@ -232,7 +225,7 @@ class CameraFrontEnd
 			camera.fade(Color, Duration, FadeIn, OnComplete, Force);
 		}
 	}
-	
+
 	/**
 	 * A simple screen-shake effect.
 	 *
@@ -249,13 +242,13 @@ class CameraFrontEnd
 			camera.shake(Intensity, Duration, OnComplete, Force, Axes);
 		}
 	}
-	
+
 	@:allow(flixel.FlxG)
 	function new()
 	{
 		FlxCamera._defaultCameras = defaults;
 	}
-	
+
 	/**
 	 * Called by the game object to lock all the camera buffers and clear them for the next draw pass.
 	 */
@@ -268,17 +261,17 @@ class CameraFrontEnd
 			{
 				continue;
 			}
-			
+
 			if (FlxG.renderBlit)
 			{
 				camera.checkResize();
-				
+
 				if (useBufferLocking)
 				{
 					camera.buffer.lock();
 				}
 			}
-			
+
 			if (FlxG.renderTile)
 			{
 				camera.clearDrawStack();
@@ -288,7 +281,7 @@ class CameraFrontEnd
 				camera.debugLayer.graphics.clear();
 				#end
 			}
-			
+
 			if (FlxG.renderBlit)
 			{
 				camera.fill(camera.bgColor, camera.useBgAlphaBlending);
@@ -300,7 +293,7 @@ class CameraFrontEnd
 			}
 		}
 	}
-	
+
 	@:allow(flixel.FlxGame)
 	inline function render():Void
 	{
@@ -315,7 +308,7 @@ class CameraFrontEnd
 			}
 		}
 	}
-	
+
 	/**
 	 * Called by the game object to draw the special FX and unlock all the camera buffers.
 	 */
@@ -328,21 +321,21 @@ class CameraFrontEnd
 			{
 				continue;
 			}
-			
+
 			camera.drawFX();
-			
+
 			if (FlxG.renderBlit)
 			{
 				if (useBufferLocking)
 				{
 					camera.buffer.unlock();
 				}
-				
+
 				camera.screen.dirty = true;
 			}
 		}
 	}
-	
+
 	/**
 	 * Called by the game object to update the cameras and their tracking/special effects logic.
 	 */
@@ -357,7 +350,7 @@ class CameraFrontEnd
 			}
 		}
 	}
-	
+
 	/**
 	 * Resizes and moves cameras when the game resizes (onResize signal).
 	 */
@@ -369,59 +362,19 @@ class CameraFrontEnd
 			camera.onResize();
 		}
 	}
-	
+
 	function get_bgColor():FlxColor
 	{
 		return (FlxG.camera == null) ? FlxColor.BLACK : FlxG.camera.bgColor;
 	}
-	
+
 	function set_bgColor(Color:FlxColor):FlxColor
 	{
 		for (camera in list)
 		{
 			camera.bgColor = Color;
 		}
-		
+
 		return Color;
-	}
-	
-	public function sortCameras():Void
-	{
-		var zeroGroup = [];
-		var nonZeroGroup = [];
-		
-		for (cam in list)
-		{
-			if (cam.zIndex == 0)
-				zeroGroup.push(cam);
-			else
-				nonZeroGroup.push(cam);
-		}
-		
-		haxe.ds.ArraySort.sort(nonZeroGroup, (a, b) -> a.zIndex - b.zIndex);
-		
-		var newList = zeroGroup.concat(nonZeroGroup);
-		
-		var game = FlxG.game;
-		for (i in 0...newList.length)
-		{
-			var cam = newList[i];
-			var sprite = cam.flashSprite;
-			game.removeChild(sprite);
-		}
-		
-		for (i in 0...newList.length)
-		{
-			var cam = newList[i];
-			var targetIndex = i;
-			var current = game.getChildIndex(cam.flashSprite);
-			if (current != targetIndex)
-				game.addChildAt(cam.flashSprite, targetIndex);
-		}
-		
-		list = newList;
-		
-		for (i in 0...list.length)
-			list[i].ID = i;
 	}
 }

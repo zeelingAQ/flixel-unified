@@ -1,9 +1,6 @@
 package flixel;
 
 import openfl.display.BitmapData;
-import openfl.display.TriangleCulling;
-import openfl.display3D.Context3DWrapMode;
-import openfl.display3D.Context3DCompareMode;
 import openfl.geom.ColorTransform;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxFrame;
@@ -16,37 +13,20 @@ import flixel.FlxCamera;
 
 using flixel.util.FlxColorTransformUtil;
 
+/**
+ * CNE 兼容层：把 flixel 的绘制批处理从相机剥离成独立对象。
+ * 基线 = FunkinCrew/flixel @141f23c（V-Slice 0.8.7 实际使用的版本），
+ * 因此这里只保留 141f23c 存在的字段（无 wrapMode / depthCompareMode / culling / blendTarget）。
+ */
 @:access(flixel.FlxCamera)
 class FlxLayer extends FlxBasic
 {
-	/**
-	 * Currently used draw stack item
-	 */
 	var _currentDrawItem:FlxDrawBaseItem<Dynamic>;
-
-	/**
-	 * Pointer to head of stack with draw items
-	 */
 	var _headOfDrawStack:FlxDrawBaseItem<Dynamic>;
-
-	/**
-	 * Last draw tiles item
-	 */
-	var _headTiles:FlxDrawItem;
-
-	/**
-	 * Last draw triangles item
-	 */
+	var _headTiles:FlxDrawQuadsItem;
 	var _headTriangles:FlxDrawTrianglesItem;
 
-	/**
-	 * Draw tiles stack items that can be reused
-	 */
-	static var _storageTilesHead:FlxDrawItem;
-
-	/**
-	 * Draw triangles stack items that can be reused
-	 */
+	static var _storageTilesHead:FlxDrawQuadsItem;
 	static var _storageTrianglesHead:FlxDrawTrianglesItem;
 
 	public function new()
@@ -62,12 +42,12 @@ class FlxLayer extends FlxBasic
 	}
 
 	@:noCompletion
-	public function startQuadBatch(graphic:FlxGraphic, colored:Bool, hasColorOffsets:Bool = false, ?blend:BlendMode, smooth:Bool = false, ?shader:FlxShader,
-		?wrapMode:Context3DWrapMode, ?depthCompareMode:Context3DCompareMode)
+	public function startQuadBatch(graphic:FlxGraphic, colored:Bool, hasColorOffsets:Bool = false, ?blend:BlendMode, smooth:Bool = false, ?shader:FlxShader)
 	{
-		if (blend == null) blend = NORMAL;
-		if (wrapMode == null) wrapMode = CLAMP;
-		if (depthCompareMode == null) depthCompareMode = ALWAYS;
+		#if FLX_RENDER_TRIANGLE
+		return startTrianglesBatch(graphic, smooth, colored, blend, hasColorOffsets, shader);
+		#else
+		if (blend == null) blend = openfl.display.BlendMode.NORMAL;
 
 		if (_currentDrawItem != null
 			&& _currentDrawItem.type == flixel.graphics.tile.FlxDrawBaseItem.FlxDrawItemType.TILES
@@ -76,11 +56,10 @@ class FlxLayer extends FlxBasic
 			&& _headTiles.hasColorOffsets == hasColorOffsets
 			&& _headTiles.blend == blend
 			&& _headTiles.antialiasing == smooth
-			&& _headTiles.shader == shader
-			&& _headTiles.wrapMode == wrapMode
-			&& _headTiles.depthCompareMode == depthCompareMode
-		)
+			&& _headTiles.shader == shader)
+		{
 			return _headTiles;
+		}
 
 		var item = _storageTilesHead;
 		if (item != null) _storageTilesHead = _storageTilesHead.nextTyped;
@@ -92,8 +71,6 @@ class FlxLayer extends FlxBasic
 		item.hasColorOffsets = hasColorOffsets;
 		item.blend = blend;
 		item.shader = shader;
-		item.wrapMode = wrapMode;
-		item.depthCompareMode = depthCompareMode;
 		item.reset();
 
 		item.nextTyped = _headTiles;
@@ -104,15 +81,14 @@ class FlxLayer extends FlxBasic
 		_currentDrawItem = item;
 
 		return item;
+		#end
 	}
 
 	@:noCompletion
 	public function startTrianglesBatch(graphic:FlxGraphic, smoothing:Bool = false, isColored:Bool = false, ?blend:BlendMode, ?hasColorOffsets:Bool,
-			?shader:FlxShader, ?wrapMode:Context3DWrapMode, ?depthCompareMode:Context3DCompareMode, ?culling:TriangleCulling):FlxDrawTrianglesItem
+			?shader:FlxShader):FlxDrawTrianglesItem
 	{
-		if (blend == null) blend = NORMAL;
-		if (wrapMode == null) wrapMode = CLAMP;
-		if (depthCompareMode == null) depthCompareMode = ALWAYS;
+		if (blend == null) blend = openfl.display.BlendMode.NORMAL;
 
 		if (_currentDrawItem != null
 			&& _currentDrawItem.type == flixel.graphics.tile.FlxDrawBaseItem.FlxDrawItemType.TRIANGLES
@@ -121,23 +97,17 @@ class FlxLayer extends FlxBasic
 			&& _headTriangles.colored == isColored
 			&& _headTriangles.blend == blend
 			&& _headTriangles.hasColorOffsets == hasColorOffsets
-			&& _headTriangles.shader == shader
-			&& _headTriangles.culling == culling
-			&& _headTriangles.wrapMode == wrapMode
-			&& _headTriangles.depthCompareMode == depthCompareMode
-		)
+			&& _headTriangles.shader == shader)
 			return _headTriangles;
 
-		return getNewDrawTrianglesItem(graphic, smoothing, isColored, blend, hasColorOffsets, shader, depthCompareMode, culling);
+		return getNewDrawTrianglesItem(graphic, smoothing, isColored, blend, hasColorOffsets, shader);
 	}
 
 	@:noCompletion
 	public function getNewDrawTrianglesItem(graphic:FlxGraphic, smoothing:Bool = false, isColored:Bool = false, ?blend:BlendMode, ?hasColorOffsets:Bool,
-			?shader:FlxShader, ?wrapMode:Context3DWrapMode, ?depthCompareMode:Context3DCompareMode, ?culling:TriangleCulling):FlxDrawTrianglesItem
+			?shader:FlxShader):FlxDrawTrianglesItem
 	{
 		if (blend == null) blend = openfl.display.BlendMode.NORMAL;
-		if (wrapMode == null) wrapMode = openfl.display3D.Context3DWrapMode.CLAMP;
-		if (depthCompareMode == null) depthCompareMode = openfl.display3D.Context3DCompareMode.ALWAYS;
 
 		var item = _storageTrianglesHead;
 		if (item != null) _storageTrianglesHead = _storageTrianglesHead.nextTyped;
@@ -149,9 +119,6 @@ class FlxLayer extends FlxBasic
 		item.blend = blend;
 		item.hasColorOffsets = hasColorOffsets;
 		item.shader = shader;
-		item.culling = culling;
-		item.wrapMode = wrapMode;
-		item.depthCompareMode = depthCompareMode;
 		item.reset();
 
 		item.nextTyped = _headTriangles;
@@ -198,7 +165,7 @@ class FlxLayer extends FlxBasic
 	}
 
 	public function drawPixels(sprite:FlxSprite, camera:FlxCamera, ?frame:FlxFrame, ?pixels:BitmapData, matrix:FlxMatrix, ?transform:ColorTransform,
-			?blend:BlendMode, ?smoothing:Bool = false, ?shader:FlxShader, ?wrapMode:Context3DWrapMode, ?depthCompareMode:Context3DCompareMode):Void
+			?blend:BlendMode, ?smoothing:Bool = false, ?shader:FlxShader):Void
 	{
 		var cameraExists = false;
 		for (cam in cameras)
@@ -245,16 +212,15 @@ class FlxLayer extends FlxBasic
 			}
 
 			#if FLX_RENDER_TRIANGLE
-			var drawItem:FlxDrawTrianglesItem = startTrianglesBatch(frame.parent, smoothing, isColored, blend, hasColorOffsets, shader,
-				wrapMode, depthCompareMode);
+			var drawItem:FlxDrawTrianglesItem = startTrianglesBatch(frame.parent, smoothing, isColored, blend, hasColorOffsets, shader);
 			#else
-			var drawItem = startQuadBatch(frame.parent, isColored, hasColorOffsets, blend, smoothing, shader, wrapMode, depthCompareMode);
+			var drawItem = startQuadBatch(frame.parent, isColored, hasColorOffsets, blend, smoothing, shader);
 			#end
 			drawItem.addQuad(frame, matrix, transform);
 		}
 	}
 
-	public function injectDrawCall(camera:FlxCamera, drawItem:FlxDrawItem):Void
+	public function injectDrawCall(camera:FlxCamera, drawItem:FlxDrawQuadsItem):Void
 	{
 		drawItem.next = null;
 
@@ -264,12 +230,6 @@ class FlxLayer extends FlxBasic
 		}
 		else
 		{
-			// var current:FlxDrawBaseItem<Dynamic> = camera._headOfDrawStack;
-			// while (current.next != null)
-			// {
-			//	current = current.next;
-			// }
-			// current.next = drawItem;
 			camera._currentDrawItem.next = drawItem;
 		}
 
@@ -278,7 +238,6 @@ class FlxLayer extends FlxBasic
 
 	public override function draw()
 	{
-		// TODO: support multiple cameras
 		if (_headTiles != null)
 		{
 			injectDrawCall(camera, _headTiles);

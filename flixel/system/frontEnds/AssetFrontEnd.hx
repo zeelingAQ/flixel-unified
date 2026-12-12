@@ -56,7 +56,7 @@ class AssetFrontEnd
 	 */
 	final parentDirectory:String;
 	
-	public function new()
+	public function new ()
 	{
 		final rawPath = '${haxe.macro.Compiler.getDefine("FLX_CUSTOM_ASSETS_DIRECTORY")}';
 		directory = '${haxe.macro.Compiler.getDefine("FLX_CUSTOM_ASSETS_DIRECTORY_ABS")}';
@@ -82,7 +82,7 @@ class AssetFrontEnd
 		return id.startsWith("flixel/") || id.contains(':');
 	}
 	#else
-	public function new() {}
+	public function new () {}
 	#end
 	
 	#if (FLX_DEFAULT_SOUND_EXT == "1" || FLX_NO_DEFAULT_SOUND_EXT)
@@ -106,6 +106,7 @@ class AssetFrontEnd
 		#if FLX_STANDARD_ASSETS_DIRECTORY
 		return getOpenflAssetUnsafe(id, type, useCache);
 		#else
+		
 		if (useOpenflAssets(id))
 			return getOpenflAssetUnsafe(id, type, useCache);
 		// load from custom assets directory
@@ -118,7 +119,7 @@ class AssetFrontEnd
 				sys.io.File.getContent(getPath(id));
 			case BINARY:
 				sys.io.File.getBytes(getPath(id));
-				
+			
 			// Check cache
 			case IMAGE if (canUseCache && Assets.cache.hasBitmapData(id)):
 				Assets.cache.getBitmapData(id);
@@ -126,7 +127,7 @@ class AssetFrontEnd
 				Assets.cache.getSound(id);
 			case FONT if (canUseCache && Assets.cache.hasFont(id)):
 				Assets.cache.getFont(id);
-				
+			
 			// Get asset and set cache
 			case IMAGE:
 				final bitmap = BitmapData.fromFile(getPath(id));
@@ -152,7 +153,7 @@ class AssetFrontEnd
 	function getOpenflAssetUnsafe(id:String, type:FlxAssetType, useCache = true):Null<Any>
 	{
 		// Use openfl assets
-		return switch (type)
+		return switch(type)
 		{
 			case TEXT: Assets.getText(id);
 			case BINARY: Assets.getBytes(id);
@@ -183,7 +184,7 @@ class AssetFrontEnd
 		{
 			if (isLocal(id, type))
 				return getAssetUnsafe(id, type, useCache);
-				
+			
 			log('$type asset "$id" exists, but only asynchronously');
 			return null;
 		}
@@ -205,9 +206,10 @@ class AssetFrontEnd
 		#if FLX_STANDARD_ASSETS_DIRECTORY
 		return loadOpenflAsset(id, type, useCache);
 		#else
+		
 		if (useOpenflAssets(id))
 			return loadOpenflAsset(id, type, useCache);
-			
+		
 		// get the asset synchronously and wrap it in a future
 		return Future.withValue(getAsset(id, type, useCache));
 		// TODO: html?
@@ -216,7 +218,7 @@ class AssetFrontEnd
 	
 	function loadOpenflAsset(id:String, type:FlxAssetType, useCache = true):Future<Any>
 	{
-		return switch (type)
+		return switch(type)
 		{
 			case TEXT: Assets.loadText(id);
 			case BINARY: Assets.loadBytes(id);
@@ -272,9 +274,10 @@ class AssetFrontEnd
 		#if FLX_STANDARD_ASSETS_DIRECTORY
 		return Assets.isLocal(id, type.toOpenFlType(), useCache);
 		#else
+		
 		if (useOpenflAssets(id))
 			Assets.isLocal(id, type.toOpenFlType(), useCache);
-			
+		
 		return true;
 		#end
 	}
@@ -358,53 +361,6 @@ class AssetFrontEnd
 	public inline function getSound(id:String, useCache = true, ?logStyle:LogStyle):Sound
 	{
 		return cast getAsset(addSoundExtIf(id), SOUND, useCache, logStyle);
-	}
-	
-	/**
-	 * Gets a sound that streams from disk.
-	 * Falls back to a regular sound where streaming isn't supported. 
-	 *
-	 * **Note:** If the `FLX_DEFAULT_SOUND_EXT` flag is enabled, you may omit the file extension
-	 *
-	 * @param   id        The ID or asset path for the sound
-	 * @param   useCache  Whether to allow use of the asset cache. Does nothing.
-	 * @return  A new `Sound` object Note: Dos not return a `FlxSound`
-	 */
-	public inline function getStreamedSoundUnsafe(id:String, useCache = false):Sound
-	{
-		var extid = addSoundExtIf(id);
-		
-		#if lime_miniaudio
-		if (#if FLX_STANDARD_ASSETS_DIRECTORY true #else useOpenflAssets(extid) #end)
-			return Assets.getMusic(extid, useCache);
-		#end
-		// unsupported
-		return getSoundUnsafe(extid, useCache);
-	}
-	
-	/**
-	 * Gets a sound that streams from disk, logs when the asset is not found or if streamingf is not supported
-	 * 
-	 * **Note:** If the `FLX_DEFAULT_SOUND_EXT` flag is enabled, you may omit the file extension
-	 * 
-	 * @param   id        The ID or asset path for the sound
-	 * @param   useCache  Whether to allow use of the asset cache. Does nothing.
-	 * @param   logStyle  How to log, if the asset is not found. Uses `LogStyle.ERROR` by default
-	 * @return  A new `Sound` object Note: Dos not return a `FlxSound`
-	 */
-	public inline function getStreamedSound(id:String, useCache = false, ?logStyle:LogStyle):Sound
-	{
-		var extid = addSoundExtIf(id);
-		#if lime_miniaudio
-		if (!exists(extid, SOUND))
-		{
-			FlxG.log.advanced('Could not find a SOUND asset with ID \'$extid\'.', logStyle ?? LogStyle.ERROR);
-			return null;
-		}
-		#else
-		FlxG.log.advanced('Could not stream SOUND asset with ID \'$extid\', as streaming is unsupported.', logStyle ?? LogStyle.ERROR);
-		#end
-		return getStreamedSoundUnsafe(extid, useCache);
 	}
 	
 	/**
@@ -686,13 +642,13 @@ class AssetFrontEnd
 		return Xml.parse(xmlText);
 	}
 	
-	inline function wrapFuture<T1, T2>(future:Future<T1>, converter:(T1) -> T2):Future<T2>
+	inline function wrapFuture<T1, T2>(future:Future<T1>, converter:(T1)->T2):Future<T2>
 	{
 		final promise = new lime.app.Promise<T2>();
 		
-		future.onComplete((data) -> promise.complete(converter(data)));
-		future.onError((error) -> promise.error(error));
-		future.onProgress((progress, total) -> promise.progress(progress, total));
+		future.onComplete((data)->promise.complete(converter(data)));
+		future.onError((error)->promise.error(error));
+		future.onProgress((progress, total)->promise.progress(progress, total));
 		
 		return promise.future;
 	}
@@ -712,7 +668,7 @@ enum abstract FlxAssetType(String)
 	var FONT = "font";
 	
 	/** Image assets, such as *.png or *.jpg files */
-	var IMAGE = "image";
+	var IMAGE ="image";
 	
 	/** Audio assets, such as *.ogg or *.wav files */
 	var SOUND = "sound";
@@ -722,7 +678,7 @@ enum abstract FlxAssetType(String)
 	
 	public function toOpenFlType()
 	{
-		return switch ((cast this : FlxAssetType))
+		return switch((cast this:FlxAssetType))
 		{
 			case BINARY: AssetType.BINARY;
 			case FONT: AssetType.FONT;

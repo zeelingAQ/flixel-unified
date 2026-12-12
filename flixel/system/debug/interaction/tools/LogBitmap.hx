@@ -5,9 +5,10 @@ import flixel.FlxG;
 import openfl.display.Graphics;
 import openfl.display.BitmapData;
 import flixel.system.debug.interaction.Interaction;
-
 // import flixel.system.debug.Tooltip;
+
 using flixel.util.FlxArrayUtil;
+
 
 /**
  * A tool to add selected sprites to the BitmapLog window
@@ -33,7 +34,7 @@ class LogBitmap extends Tool
 	override function update():Void
 	{
 		button.enabled = _brain.selectedItems.countLiving() > 0;
-		button.mouseEnabled = button.enabled;
+		button.mouseEnabled = button.enabled; 
 		button.alpha = button.enabled ? 0.3 : 0.1;
 	}
 	
@@ -43,7 +44,7 @@ class LogBitmap extends Tool
 		// super.onButtonClicked();
 		if (_brain.selectedItems.length == 0)
 			return;
-			
+		
 		for (member in _brain.selectedItems)
 		{
 			if (member != null && member is FlxSprite)

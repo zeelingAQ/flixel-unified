@@ -137,7 +137,7 @@ private class FlxBaseSignal<T> implements IFlxSignal<T>
 			}
 		}
 	}
-
+	
 	inline function removeHandler(handler:FlxSignalHandler<T>):Void
 	{
 		if (processingListeners)
@@ -191,16 +191,12 @@ private class FlxBaseSignal<T> implements IFlxSignal<T>
 
 	function getHandler(listener:T):FlxSignalHandler<T>
 	{
-		if (handlers != null)
+		for (handler in handlers)
 		{
-			for (handler in handlers)
+			if (#if neko // simply comparing the functions doesn't do the trick on neko
+				Reflect.compareMethods(handler.listener, listener) #else handler.listener == listener #end)
 			{
-				if (handler != null)
-					if (#if neko // simply comparing the functions doesn't do the trick on neko
-						Reflect.compareMethods(handler.listener, listener) #else handler.listener == listener #end)
-					{
-						return handler; // Listener was already registered.
-					}
+				return handler; // Listener was already registered.
 			}
 		}
 		return null; // Listener not yet registered.
@@ -296,20 +292,12 @@ private class Macro
 		return macro
 		{
 			processingListeners = true;
-			if (handlers != null)
+			for (handler in handlers)
 			{
-				for (handler in handlers)
-				{
-					if (handler == null)
-					{
-						handlers.remove(handler);
-						continue;
-					}
-					handler.listener($a{exprs});
+				handler.listener($a{exprs});
 
-					if (handler.dispatchOnce)
-						removeHandler(handler);
-				}
+				if (handler.dispatchOnce)
+					removeHandler(handler);
 			}
 
 			processingListeners = false;

@@ -1,44 +1,25 @@
-# flixel-unified
+# flixel-unified（V-Slice × CNE 共用的 flixel）
 
-V-Slice / Codename 双系统构建共用的一份 flixel。
+## 基线
+**FunkinCrew/flixel @ 141f23c400c0508c76d5a09a143f5ce6790f8122** —— 即 V-Slice 0.8.7 的 `hmm.json` 所 pin 的版本。
+> 第一版曾误用 flixel 的更新提交（93fb158，含 `Context3DBlendTarget`），而 openfl 仍 pin 在 74a5190（无该类），导致 Windows 构建 `Compile` 直接报
+> `C:/w/libs/flixel/git/flixel/graphics/tile/FlxDrawBaseItem.hx:7: Type not found : openfl.display3D.Context3DBlendTarget`。
+> 结论：统一库必须钉在 141f23c，与 openfl/lime 的 pin 严格同代。
 
-- 基线：`FunkinCrew/flixel` @ `141f23c400c0508c76d5a09a143f5ce6790f8122`（V-Slice 0.8.7 用）
-- 补齐：`CodenameCrew/cne-flixel` @ `cne` 分支里 CNE 游戏层真正依赖的类和信号
-
-## 补了什么
-
-| 文件 | 来源 | 说明 |
+## 相对 141f23c 只做了 3 处改动
+| 文件 | 改动 | 用途 |
 |---|---|---|
-| `flixel/FlxLayer.hx` | cne-flixel | CNE 渲染层用到；旋转分支改用 `camera.angle`，不再依赖 cne 版的 `rotateSprite/_cosAngle` |
-| `flixel/FlxTypes.hx` | cne-flixel | `ByteInt` / `ShortUInt` 等 typedef |
-| `flixel/graphics/tile/FlxGraphicsShader.hx` | cne-flixel | CNE 7 处引用 |
-| `flixel/animation/FlxAnimationController.hx` | 移植 | 新增 `onPlay`、`onFinishEnd` 两个信号，分别在 `play()` 和 `fireFinishCallback()` 里派发 |
+| `flixel/FlxLayer.hx` | 新增（从 cne-flixel 移植并适配 141 的 API：无 wrapMode/depthCompareMode/culling，`_headTiles` 用 `FlxDrawQuadsItem`） | CNE 的图层绘制 |
+| `flixel/FlxTypes.hx` | 新增（`ByteInt/ByteUInt/ShortInt/ShortUInt` typedef） | CNE 源码引用 |
+| `flixel/animation/FlxAnimationController.hx` | 新增 `onPlay`、`onFinishEnd` 两个信号（`play()` 与 `fireFinishCallback()` 里 dispatch） | CNE 角色/图标的动画回调 |
 
-`onFinishEnd` 与 cne-flixel 同签名 `(animName:String) -> Void`，CNE 的 `HealthIcon` 直接 `animation.onFinishEnd.add(...)` 可用。
-
-## 刻意没收录：`FlxSoundData`
-
-cne-flixel 的 `flixel/sound/FlxSoundData.hx` 依赖 **cne-lime 私有扩展** `AudioBuffer.fromDecoder()`，以及 `AudioBuffer.decoder` 字段、`AudioBuffer.load()`、`AudioDecoder.seekable()/bitsPerSample`。FunkinCrew 的 lime 没有这些，硬搬会在 lime 层编译失败。
-
-处理方式：CNE 侧 15 处 `FlxSoundData.fromAssetKey(...)` 在适配时改成标准 `FlxG.sound.load(path)` / `FlxSound`。qt-rewired 不需要频谱分析，失去的只是流式音频，内存可承受。
-
-如果在 CNE 侧确实要用频谱（AudioAnalyzer），那就得再建一个 `lime-unified`，把 cne-lime 的 `fromDecoder` 与 `decoder` 字段补进来。
-
-## 没改什么
-
-`FlxSprite`、`FlxCamera`、`FlxPoint`、`FlxSound` 等大差异文件保持 FunkinCrew 版本；V-Slice 的行为完全不变。CNE 侧靠逐个调用点适配，不靠改库。
+## 刻意不做的
+- **不改 `FlxGraphicsShader`**：141f23c 自带该类，CNE 若需要更多 uniform 应在 CNE 侧适配，不动 V-Slice 的着色器。
+- **不收录 `FlxSoundData`**：它依赖 cne-lime 的私有扩展（`AudioBuffer.fromDecoder` / `decoder` / `load()` / `AudioDecoder.seekable()`），FunkinCrew lime 没有；CNE 侧改用 `FlxG.sound.load`。
+- **不保留官方 CI**：HaxeFlixel 的 `ci.yml` 装 haxelib 官方 openfl/lime，与本 fork 不匹配，必然全红，已删除。
 
 ## 用法
-
-`hmm.json` 里把 flixel 的来源换成：
-
+引擎 `hmm.json` 里把 flixel 条目改成：
 ```json
-{
-  "name": "flixel",
-  "type": "git",
-  "ref": "<本库提交>",
-  "url": "https://github.com/zeelingAQ/flixel-unified.git"
-}
+{"name":"flixel","type":"git","url":"https://github.com/zeelingAQ/flixel-unified.git","ref":"<本库 commit>"}
 ```
-
-haxelib 名仍是 `flixel`，工程侧不用改 `project.hxp`。

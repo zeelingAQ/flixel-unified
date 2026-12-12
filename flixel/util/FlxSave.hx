@@ -9,44 +9,44 @@ import openfl.net.SharedObjectFlushStatus;
  * A class to help automate and simplify save game functionality. A simple wrapper for the OpenFl's
  * SharedObject, with a couple helpers. It's used automatically by various flixel utilities like
  * the sound tray, as well as some debugging features.
- *
+ * 
  * ## Resources
  * - [Handbook - FlxSave](https://haxeflixel.com/documentation/flxsave/)
  * - [Demo - Save](https://haxeflixel.com/demos/Save/)
- *
+ * 
  * ## Making your own
  * You can use a specific save name and path by calling the following,
  * ```haxe
  * FlxG.save.bind("myGameName", "myGameStudioName");
  * ```
  * It is recommended that you do so before creating an instance of FlxGame.
- *
+ * 
  * Note: It is NOT recommended to make you own instance of `FlxSave`, one is made for you when
  * a FlxGame is created at `FlxG.save`. The default `name` and `path` is specified by your
  * Project.xml's "file" and "company", respectively. That said, nothing is stopping you from
  * instantiating your own instance.
- *
+ * 
  * ## Default Paths
  * - Windows: ```"C:\Users\<username>\AppData\Roaming\<localPath>\<name>.sol"```
  * - Mac: ```"/Users/<username>/Library/Application Support/<localPath>/<name>.sol"```
  * - Linux: ```"/home/<username>/.local/share/<localPath>/<name>.sol"```
  * - Chrome: In the developer tools, go to the Application tab, and under
  *     `Storage->Local Storage->https://<url>.com` with the key:`<localPath>:<name>"`
- *
+ * 
  * ## 5.0.0 Migration
  * In older version of flixel, a null path on html5 would use the current url. FlxSaves with a
  * null path will now look for that path, if the new default path is not found. If data is found
  * at the legacy, it is loaded, but `flush` calls will save to the new default path. The old save
  * is not deleted.
- *
+ * 
  * Prior to 5.0.0, FlxG.save's default save name was `"flixel"`, now it uses the project name as
  * defined in Project.xml. FlxG.save will automatically look for the old default save if the new
  * one is not found, and any flush call will save to the new path and id.
- *
+ * 
  * Previously, on desktop targets, saves were added to subfolders based on the project's name and
  * company, eg: `"/<app company>/<app title>/<localPath>/<name>.sol"`. This prevent separate
  * projects from referencing each others saves (this was OpenFL attempting to mirror Flash's
- * SharedObject behaviour). To allow cross-save referencing, the new location is simply:
+ * SharedObject behaviour). To allow cross-save referencing, the new location is simply: 
  * `'/<localPath>/<name>.sol'`. If no data is found in this location, `FlxSave` will look in the
  * old location, any `flush` call will save to the new location. For example, a save named with the
  * old default name `"flixel"` may be saved at `"<...>/FooBarGames/PorbsAdventure/flixel.sol"`.
@@ -56,6 +56,7 @@ import openfl.net.SharedObjectFlushStatus;
 @:allow(flixel.util.FlxSharedObject)
 class FlxSave implements IFlxDestroyable
 {
+	
 	static var invalidChars = ~/[ ~%&\\;:"',<>?#]+/g;
 	
 	/**
@@ -102,24 +103,24 @@ class FlxSave implements IFlxDestroyable
 	 * Allows you to directly access the data container in the local shared object.
 	 */
 	public var data(default, null):Dynamic;
-	
+
 	/**
 	 * The name of the local shared object.
 	 */
 	public var name(get, never):String;
-	
+
 	/**
 	 * The path of the local shared object.
 	 * @since 4.6.0
 	 */
 	public var path(get, never):String;
-	
+
 	/**
 	 * The current status of the save.
 	 * @since 5.0.0
 	 */
 	public var status(default, null):FlxSaveStatus = EMPTY;
-	
+
 	/**
 	 * Wether the save was successfully bound.
 	 * @since 5.0.0
@@ -130,9 +131,9 @@ class FlxSave implements IFlxDestroyable
 	 * The local shared object itself.
 	 */
 	var _sharedObject:SharedObject;
-	
+
 	public function new() {}
-	
+
 	/**
 	 * Clean up memory.
 	 */
@@ -142,7 +143,7 @@ class FlxSave implements IFlxDestroyable
 		status = EMPTY;
 		data = null;
 	}
-	
+
 	/**
 	 * Returns `true` if a save file exists at the given location.
 	 * Note this does not parse the save file or check its validity.
@@ -159,7 +160,7 @@ class FlxSave implements IFlxDestroyable
 	{
 		return FlxSharedObject.exists(name, path);
 	}
-	
+
 	/**
 	 * Automatically creates or reconnects to locally saved data.
 	 *
@@ -174,14 +175,14 @@ class FlxSave implements IFlxDestroyable
 	 *                        **Note:** This arg is never used when targeting flash
 	 * @return  Whether or not you successfully connected to the save data.
 	 */
-	public function bind(name:String, ?path:String, ?backupParser:(String, Exception) -> Null<Any>):Bool
+	public function bind(name:String, ?path:String, ?backupParser:(String, Exception)->Null<Any>):Bool
 	{
 		destroy();
 		
 		name = validateAndWarn(name, "name");
 		if (path != null)
 			path = validateAndWarn(path, "path");
-			
+		
 		try
 		{
 			switch FlxSharedObject.getLocal(name, path)
@@ -221,11 +222,11 @@ class FlxSave implements IFlxDestroyable
 			return false;
 		}
 	}
-	
+
 	/**
 	 * Creates a new FlxSave and copies the data from old to new,
 	 * flushes the new save (if changed) and then optionally erases the old save.
-	 *
+	 * 
 	 * @param   name         The name of the save.
 	 * @param   path         The full or partial path to the file that created the save.
 	 * @param   overwrite    Whether the data should overwrite, should the 2 saves share data fields. defaults to false.
@@ -237,29 +238,29 @@ class FlxSave implements IFlxDestroyable
 	{
 		if (!checkStatus())
 			return false;
-			
+		
 		final oldSave = new FlxSave();
 		// check old save location
 		if (oldSave.bind(name, path))
 		{
 			final success = mergeData(oldSave.data, overwrite, minFileSize);
-			
+
 			if (eraseSave)
 				oldSave.erase();
 			oldSave.destroy();
-			
+
 			// save changes, if there are any
 			return success;
 		}
-		
+
 		oldSave.destroy();
-		
+
 		return false;
 	}
-	
+
 	/**
 	 * Copies the given data over to this save and flushes (if changed).
-	 *
+	 * 
 	 * @param   sourceData   The data to merge
 	 * @param   overwrite    Whether the data should overwrite, should the 2 saves share data fields. defaults to false.
 	 * @param   minFileSize  If you need X amount of space for your save, specify it here.
@@ -275,14 +276,14 @@ class FlxSave implements IFlxDestroyable
 			if (overwrite || !Reflect.hasField(data, field))
 				Reflect.setField(data, field, Reflect.field(sourceData, field));
 		}
-		
+
 		// save changes, if there are any
 		if (hasAnyField)
 			return flush(minFileSize);
-			
+
 		return true;
 	}
-	
+
 	/**
 	 * A way to safely call flush() and destroy() on your save file.
 	 * Will correctly handle storage size popups and all that good stuff.
@@ -297,7 +298,7 @@ class FlxSave implements IFlxDestroyable
 		destroy();
 		return success;
 	}
-	
+
 	/**
 	 * Writes the local shared object to disk immediately. Leaves the object open in memory.
 	 *
@@ -308,11 +309,11 @@ class FlxSave implements IFlxDestroyable
 	{
 		if (!checkStatus())
 			return false;
-			
+
 		try
 		{
 			final result = _sharedObject.flush(minFileSize);
-			
+
 			if (result != FLUSHED)
 				status = SAVE_ERROR(STORAGE);
 		}
@@ -337,12 +338,12 @@ class FlxSave implements IFlxDestroyable
 	{
 		if (!checkStatus())
 			return false;
-			
+		
 		_sharedObject.clear();
 		data = {};
 		return true;
 	}
-	
+
 	/**
 	 * Handy utility function for checking and warning if the shared object is bound yet or not.
 	 *
@@ -373,7 +374,7 @@ class FlxSave implements IFlxDestroyable
 		}
 		return false;
 	}
-	
+
 	function get_name()
 	{
 		return switch (status)
@@ -383,7 +384,7 @@ class FlxSave implements IFlxDestroyable
 			default: null;
 		}
 	}
-	
+
 	function get_path()
 	{
 		return switch (status)
@@ -393,12 +394,12 @@ class FlxSave implements IFlxDestroyable
 			default: null;
 		}
 	}
-	
+
 	inline function get_isBound()
 	{
 		return status.match(BOUND(_, _));
 	}
-	
+
 	/**
 	 * Scans the data for any properties.
 	 * @since 5.0.0
@@ -412,19 +413,19 @@ class FlxSave implements IFlxDestroyable
 /**
  * Internal helper for overriding OpenFL save directories. Ignored on flash. If no data is found at
  * the desired path, it will check the legacy path, but `flush` calls will save to the new path.
- *
+ * 
  * ## Paths
  * - Windows: ```"C:\Users\<username>\AppData\Roaming\<localPath>\<name>.sol"```
  * - Mac: ```"/Users/<username>/Library/Application Support/<localPath>/<name>.sol"```
- *
+ * 
  * If localPath is null, the Project.xml's app company metadata is used. FlxG.save's default bind
  * args are `bind(app.company, app.file)`.
- *
+ * 
  * ## Legacy Paths
  * Openfl's default save location are created using app metadata from the Project.xml
  * - Windows: ```"C:\Users\<username>\AppData\Roaming\<app company>\<app title>\<localPath>\<name>.sol"```
  * - Mac: ```"/Users/<username>/Library/Application Support/<app company>/<app title>/<localPath>/<name>.sol"```
- *
+ * 
  * This prevents 2 different HaxeFlixel apps from using each other's save files, but cross-save
  * referencing is a really cool idea so let's allow it!
  */
@@ -483,7 +484,7 @@ private class FlxSharedObject extends SharedObject
 			path = "HaxeFlixel";
 		else
 			path = FlxSave.validate(path);
-			
+		
 		return path;
 	}
 	
@@ -491,10 +492,10 @@ private class FlxSharedObject extends SharedObject
 	{
 		if (name == null || name == "")
 			return FAILURE(INVALID_NAME(name));
-			
+		
 		if (localPath == null)
 			localPath = "";
-			
+		
 		var id = localPath + "/" + name;
 		
 		init();
@@ -505,7 +506,7 @@ private class FlxSharedObject extends SharedObject
 			
 			if (~/(?:^|\/)\.\.\//.match(localPath))
 				return FAILURE(INVALID_PATH(localPath, "../ not allowed in localPath"));
-				
+			
 			try
 			{
 				encodedData = getData(name, localPath);
@@ -517,7 +518,7 @@ private class FlxSharedObject extends SharedObject
 			
 			if (localPath == "")
 				localPath = getDefaultLocalPath();
-				
+			
 			final sharedObject = new FlxSharedObject();
 			sharedObject.data = {};
 			sharedObject.__localPath = localPath;
@@ -548,27 +549,27 @@ private class FlxSharedObject extends SharedObject
 		final storage = js.Browser.getLocalStorage();
 		if (storage == null)
 			return null;
-			
+		
 		function get(path:String)
 		{
 			return storage.getItem(path + ":" + name);
 		}
 		
 		// do not check for legacy saves when path is provided
-		if (localPath != null && localPath != "")
+		if (localPath != "")
 			return get(localPath);
-			
+		
 		var encodedData:String;
 		// check default localPath
 		encodedData = get(getDefaultLocalPath());
 		if (encodedData != null)
 			return encodedData;
-			
+		
 		// check pre-5.0.0 default local path
 		encodedData = get(js.Browser.window.location.pathname);
 		if (encodedData != null)
 			return encodedData;
-			
+		
 		// check pre-4.6.0 default local path
 		return get(js.Browser.window.location.href);
 	}
@@ -579,31 +580,32 @@ private class FlxSharedObject extends SharedObject
 		
 		if (storage == null)
 			return false;
-			
+		
 		inline function has(path:String)
 		{
 			return storage.getItem(path + ":" + name) != null;
 		}
 		
-		if (localPath != null && localPath != "")
-			return has(localPath);
-			
-		return has(getDefaultLocalPath()) || has(js.Browser.window.location.pathname) || has(js.Browser.window.location.href);
+		return has(localPath)
+			|| has(getDefaultLocalPath())
+			|| has(js.Browser.window.location.pathname)
+			|| has(js.Browser.window.location.href);
 	}
 	
 	// should include every sys target
 	#else
+	
 	static function getData(name:String, ?localPath:String)
 	{
 		var path = getPath(localPath, name);
 		if (sys.FileSystem.exists(path))
 			return sys.io.File.getContent(path);
-			
+		
 		// No save found, check the legacy save path
 		path = getLegacyPath(localPath, name);
 		if (sys.FileSystem.exists(path))
 			return sys.io.File.getContent(path);
-			
+		
 		return null;
 	}
 	
@@ -612,7 +614,7 @@ private class FlxSharedObject extends SharedObject
 		// Avoid ever putting .sol files directly in AppData
 		if (localPath == "")
 			localPath = getDefaultLocalPath();
-			
+		
 		var directory = lime.system.System.applicationStorageDirectory;
 		var path = haxe.io.Path.normalize('$directory/../../../$localPath') + "/";
 		
@@ -650,7 +652,8 @@ private class FlxSharedObject extends SharedObject
 	 */
 	public static inline function exists(name:String, ?localPath:String)
 	{
-		return newExists(name, localPath) || legacyExists(localPath, name);
+		return newExists(name, localPath)
+			|| legacyExists(localPath, name);
 	}
 	
 	/**
@@ -690,7 +693,7 @@ private class FlxSharedObject extends SharedObject
 			
 			if (!sys.FileSystem.exists(directory))
 				SharedObject.__mkdir(directory);
-				
+			
 			var output = sys.io.File.write(path, false);
 			output.writeString(encodedData);
 			output.close();
