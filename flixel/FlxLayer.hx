@@ -237,10 +237,10 @@ class FlxLayer extends FlxBasic
 			var isColored = (transform != null && transform.hasRGBMultipliers());
 			var hasColorOffsets:Bool = (transform != null && transform.hasRGBAOffsets());
 
-			if (!camera.rotateSprite && camera.angle != 0)
+			if (camera.angle != 0)
 			{
 				matrix.translate(-camera.width / 2, -camera.height / 2);
-				matrix.rotateWithTrig(camera._cosAngle, camera._sinAngle);
+				matrix.rotate(Math.PI / 180 * camera.angle);
 				matrix.translate(camera.width / 2, camera.height / 2);
 			}
 
