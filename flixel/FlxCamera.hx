@@ -255,6 +255,9 @@ class FlxCamera extends FlxBasic
 	 * their center, meaning as you zoom in, the view is cut off on all sides.
 	 */
 	public var zoom(default, set):Float;
+
+	/** [CNE 兼容] CNE 的镜头缩放倍率字段（官方 FlxCamera 无）**/
+	public var zoomMultiplier:Float = 1;
 	/** CNE 兼容：水平/垂直翻转（CNE 用它做镜像舞台）。 */
 	public var flipX:Bool = false;
 	public var flipY:Bool = false;
@@ -385,6 +388,17 @@ class FlxCamera extends FlxBasic
 	 * Used to force the camera to look ahead of the target.
 	 */
 	public var followLead(default, null):FlxPoint = FlxPoint.get();
+
+	/** [CNE 兼容] 取可视矩形（CNE 编辑器用；官方无此方法）**/
+	public function getViewRect(?rect:FlxRect):FlxRect
+	{
+		if (rect == null) rect = FlxRect.get();
+		rect.set(viewX, viewY, viewWidth, viewHeight);
+		return rect;
+	}
+
+	/** [CNE 兼容] HudCamera 覆写的空钩子（官方无此方法）**/
+	public function alterScreenPosition(spr:FlxObject, pos:FlxPoint):Void {}
 
 	/**
 	 * Enables or disables the filters set via the `filters` array.

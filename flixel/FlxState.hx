@@ -40,6 +40,9 @@ class FlxState extends FlxContainer
 	 */
 	public var destroySubStates:Bool = true;
 
+	/** [CNE 兼容] createPost 已执行标记（CNE 的 PlayState 依赖）**/
+	public var postCreated:Bool = false;
+
 	/**
 	 * The natural background color the cameras default to. In `AARRGGBB` format.
 	 */

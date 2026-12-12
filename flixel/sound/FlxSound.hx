@@ -120,6 +120,9 @@ class FlxSound extends FlxBasic
 	 * Whether or not this sound should loop.
 	 */
 	public var looped:Bool;
+
+	/** [CNE 兼容] 音频起始偏移（毫秒），官方 FlxSound 无此字段 **/
+	public var offset:Float = 0;
 	
 	/**
 	 * In case of looping, the point (in milliseconds) from where to restart the sound when it loops back

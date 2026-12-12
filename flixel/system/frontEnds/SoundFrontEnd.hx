@@ -91,6 +91,20 @@ class SoundFrontEnd
 	 */
 	public var defaultMusicGroup:FlxSoundGroup = new FlxSoundGroup();
 
+	/** [CNE 兼容] 音量曲线钩子（CNE 的 Main 会赋值；本实现只存不生效）**/
+	public var applySoundCurve:Dynamic = null;
+	public var reverseSoundCurve:Dynamic = null;
+	/** [CNE 兼容] 输入框聚焦时是否屏蔽音量键（CNE 用）**/
+	public var keysAllowed:Bool = true;
+
+	/** [CNE 兼容] 清空音频缓存（官方无；这里释放所有已缓存 sound）**/
+	public function resetCache():Void
+	{
+		for (s in list.members)
+			if (s != null) s.destroy();
+		list.clear();
+	}
+
 	/**
 	 * The group sounds in load() / play() / stream() are added to unless specified otherwise.
 	 */

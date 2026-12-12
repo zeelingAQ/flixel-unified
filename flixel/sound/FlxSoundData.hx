@@ -14,6 +14,9 @@ import lime.utils.UInt8Array;
  */
 class FlxSoundData
 {
+	/** [CNE 兼容] CNE 用静态开关控制音乐是否走流式（本实现仅记录，不改变行为）**/
+	public static var allowStreaming:Bool = false;
+
 	/** 底层 lime 音频缓冲（可能为 null：流式且尚未解码完时）**/
 	public var buffer(default, null):AudioBuffer;
 

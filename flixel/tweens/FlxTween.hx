@@ -194,6 +194,16 @@ class FlxTween implements IFlxDestroyable
 	 * @param	Options		A structure with tween options.
 	 * @return	The added VarTween object.
 	 */
+	/** [CNE 兼容] 把 "a.b.0.c" 拆成路径段（CNE 的 CoolUtil.parsePropertyString 用）**/
+	public static function parseFieldString(fieldPath:String):Array<Dynamic>
+	{
+		if (fieldPath == null) return [];
+		var out:Array<Dynamic> = [];
+		for (seg in fieldPath.split('.'))
+			out.push(~/^\d+$/.match(seg) ? Std.parseInt(seg) : seg);
+		return out;
+	}
+
 	public static function tween(Object:Dynamic, Values:Dynamic, Duration:Float = 1, ?Options:TweenOptions):VarTween
 	{
 		return globalManager.tween(Object, Values, Duration, Options);

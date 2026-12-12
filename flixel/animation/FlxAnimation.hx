@@ -39,6 +39,12 @@ class FlxAnimation extends FlxBaseAnimation
 	 */
 	public var finished(default, null):Bool = true;
 
+	/** [CNE 兼容] 是否播放到末帧（CNE 用；官方只有 finished）**/
+	public var isAtEnd(get, never):Bool;
+
+	inline function get_isAtEnd():Bool
+		return finished;
+
 	/**
 	 * Whether the current animation gets updated or not.
 	 */

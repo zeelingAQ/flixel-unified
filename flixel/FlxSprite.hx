@@ -250,6 +250,9 @@ class FlxSprite extends FlxObject
 	/** [CNE 兼容] 帧偏移对应的旋转角（官方 FlxSprite 无；FunkTrail 也没占这个名字）**/
 	public var frameOffsetAngle:Float = 0;
 
+	/** [CNE 兼容] FlxAnimate/FunkinSprite 的自定义绘制回调（官方 FlxSprite 无）**/
+	public var onDraw:FlxSprite->Void = null;
+
 	/** [CNE 兼容] 自定义矩阵钩子（CNE 的舞台矩阵/翻转用），空实现 **/
 	public function doAdditionalMatrixStuff(matrix:FlxMatrix, camera:FlxCamera):Void {}
 
@@ -667,9 +670,9 @@ class FlxSprite extends FlxObject
 	 * @return  This `FlxSprite` instance (nice for chaining stuff together, if you're into that).
 	 */
 	/** CNE 兼容：直接把精灵变成一块纯色矩形（等同 makeGraphic 并返回自身）。 */
-	public function makeSolid(width:Float, height:Float, color:Int = 0xFF000000):FlxSprite
+	public function makeSolid(width:Float, height:Float, color:Int = 0xFF000000, unique:Bool = true, ?key:String):FlxSprite
 	{
-		makeGraphic(Std.int(Math.abs(width)), Std.int(Math.abs(height)), color, true);
+		makeGraphic(Std.int(Math.abs(width)), Std.int(Math.abs(height)), color, unique, key);
 		return this;
 	}
 
@@ -1733,7 +1736,7 @@ class FlxSprite extends FlxObject
 	}
 
 	@:noCompletion
-	inline function checkFlipX():Bool
+	public function checkFlipX():Bool
 	{
 		var doFlipX = (flipX != _frame.flipX);
 		if (animation.curAnim != null)
@@ -1744,7 +1747,7 @@ class FlxSprite extends FlxObject
 	}
 
 	@:noCompletion
-	inline function checkFlipY():Bool
+	public function checkFlipY():Bool
 	{
 		var doFlipY = (flipY != _frame.flipY);
 		if (animation.curAnim != null)

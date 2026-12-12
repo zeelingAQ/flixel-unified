@@ -104,6 +104,12 @@ class FlxMath
 	 * lerp(5, 15, -1) = -5
 	 * ```
 	 */
+	/** [CNE 兼容] 一次算出 sin/cos（CNE 的 Strum 旋转用）**/
+	public static inline function fastSinCos(rad:Float):{sin:Float, cos:Float}
+	{
+		return {sin: Math.sin(rad), cos: Math.cos(rad)};
+	}
+
 	public static inline function lerp(a:Float, b:Float, ratio:Float):Float
 	{
 		return a + ratio * (b - a);

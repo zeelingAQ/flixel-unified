@@ -15,6 +15,9 @@ class LogFrontEnd
 	 */
 	public var redirectTraces(default, set):Bool = false;
 
+	/** [CNE 兼容] 全局日志回调（CNE 的 Logs.hx 会赋值）**/
+	public static var onLogs:Dynamic = null;
+
 	var _standardTraceFunction:(Dynamic, ?PosInfos)->Void;
 	
 	public inline function add(data:Dynamic, ?pos:PosInfos):Void

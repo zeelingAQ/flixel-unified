@@ -49,6 +49,9 @@ class FlxBar extends FlxSprite
 	 */
 	public var killOnEmpty:Bool = false;
 
+	/** [CNE 兼容] 允许超出 0~100% 的取值（CNE 的音频条用）**/
+	public var unbounded:Bool = false;
+
 	/**
 	 * The percentage of how full the bar is (a value between 0 and 100)
 	 */

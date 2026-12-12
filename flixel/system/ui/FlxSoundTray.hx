@@ -101,6 +101,9 @@ class FlxSoundTray extends Sprite
 	public function regenerateBars():Void
 		regenerateBarsArray();
 
+	/** [CNE 兼容] CNE 的 FunkinSoundTray 会 override destroy()**/
+	public function destroy():Void {}
+
 	public function saveSoundPreferences():Void
 	{
 		#if FLX_SAVE
