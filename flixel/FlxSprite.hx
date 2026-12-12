@@ -245,9 +245,18 @@ class FlxSprite extends FlxObject
 	 * `width`, `height` or `scale`.
 	 */
 	public var offset(default, null):FlxPoint;
-	/** 注意：frameOffset 不在这里补——CNE 的 FunkinSprite 子类自己已声明同名字段，父类再声明会触发 Redefinition。 */
 	/** CNE 兼容：未裁剪的原始矩形。 */
 	public var rawClipRect(default, null):FlxRect = FlxRect.get();
+
+	/**
+	 * [CNE 兼容] 动画帧偏移（CNE 的 per-anim 偏移机制，叠加在 offset 之上）。
+	 * 统一库的 FlxSprite 原本没有这个字段，CNE 的角色 XML/舞台 XML 依赖它。
+	 * 注：这里只提供字段，绘制时的叠加在 funkin 侧的 Character/Stage 里做。
+	**/
+	public var frameOffset(default, null):FlxPoint = FlxPoint.get();
+
+	/** [CNE 兼容] 帧偏移对应的旋转角（文字/数字滚动用）**/
+	public var frameOffsetAngle:Float = 0;
 
 
 	/**

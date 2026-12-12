@@ -161,13 +161,30 @@ class FlxSound extends FlxBasic
 	public var source(default, null):Dynamic = null;
 	public var isStreamable:Bool = false;
 	public var allowStreaming:Bool = true;
-	public var defaultTimeScaledPitch:Bool = false;
+	/** [CNE 兼容] 全局开关：声音是否按 time 缩放音调（统一库不实现，仅保留静态字段）**/
+	public static var defaultTimeScaledPitch:Bool = false;
 
 	public var loaded(get, never):Bool;
 	inline function get_loaded():Bool
 		return _sound != null && @:privateAccess _sound.__buffer != null;
 
-	public function prepare(?data:FlxSoundData, ?streamed:Bool = false):Void {}
+	/**
+	 * [CNE 兼容] CNE 的 prepare 会预解码并返回可播放对象（可能带 FlxSoundData）。
+	 * 统一库由 lime/openfl 负责解码，这里只负责把播放位置设好并把自身返回，
+	 * 保证 `FlxSound.playSounds([a.prepare(t), b.prepare(t)])` 这类写法能用。
+	 */
+	public function prepare(?time:Float):FlxSound
+	{
+		if (time != null) this.time = time;
+		return this;
+	}
+
+	/** [CNE 兼容] 静态批量播放（CNE 用来让 inst/vocals 同时起）**/
+	public static function playSounds(?sounds:Array<FlxSound>):Void
+	{
+		if (sounds == null) return;
+		for (s in sounds) if (s != null) s.play();
+	}
 
 	public function playSounds():FlxSound
 		return play();
