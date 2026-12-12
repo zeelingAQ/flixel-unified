@@ -245,8 +245,7 @@ class FlxSprite extends FlxObject
 	 * `width`, `height` or `scale`.
 	 */
 	public var offset(default, null):FlxPoint;
-	/** CNE 兼容：帧内偏移（叠加在 offset 之上，不改变 hitbox）。 */
-	public var frameOffset(default, null):FlxPoint = FlxPoint.get();
+	/** 注意：frameOffset 不在这里补——CNE 的 FunkinSprite 子类自己已声明同名字段，父类再声明会触发 Redefinition。 */
 	/** CNE 兼容：未裁剪的原始矩形。 */
 	public var rawClipRect(default, null):FlxRect = FlxRect.get();
 
