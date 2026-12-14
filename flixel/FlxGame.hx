@@ -560,6 +560,14 @@ class FlxGame extends Sprite
 
 		_state.create();
 
+		// [CNE 兼容] CNE 的 State 在 create() 之后还有 createPost 阶段：
+		// 倒计时 / 开场 cutscene / startSong 都在那里启动，官方 flixel 没有这个钩子。
+		if (!_state.postCreated)
+		{
+			_state.postCreated = true;
+			_state.createPost();
+		}
+
 		if (_gameJustStarted)
 			gameStart();
 
